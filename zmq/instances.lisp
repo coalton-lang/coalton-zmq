@@ -23,8 +23,11 @@
     (define (into message)
       (let size = (zmq-msg-size message))
       (let buffer = (zmq-msg-data message))
-      (lisp String (buffer size)
-        (cffi:foreign-string-to-lisp buffer :count size))))
+      (let string
+        = (lisp String (buffer size)
+            (cffi:foreign-string-to-lisp buffer :count size)))
+      (zmq-msg-close message)
+      string))
 
   (define-instance (Into String (List Message))
     (define (into x)
@@ -69,6 +72,7 @@
         (cl:prog1 Unit
           (cffi:with-pointer-to-vector-data (octets* octets)
             (zmq-cffi:memcpy octets* buffer size))))
+      (zmq-msg-close message)
       octets))
 
   (define-instance (Into Octets (List Message))
@@ -113,8 +117,11 @@
        (define-instance (Into Message ,coalton-type)
          (define (into ,message)
            (let ,buffer = (zmq-msg-data ,message))
-           (lisp ,coalton-type (,buffer)
-             (cffi:mem-ref ,buffer ,cffi-type))))
+           (let ,x
+             = (lisp ,coalton-type (,buffer)
+                 (cffi:mem-ref ,buffer ,cffi-type)))
+           (zmq-msg-close ,message)
+           ,x))
 
        (define-instance (Into ,coalton-type (List Message))
          (define (into ,x)
