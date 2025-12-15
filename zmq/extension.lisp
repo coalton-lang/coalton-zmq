@@ -6,14 +6,6 @@
 
 (coalton-toplevel
 
-  (declare finalize-message (Message -> Unit))
-  (define (finalize-message message)
-    (lisp Unit (message)
-      (cl:let* ((msgcpy (cffi:make-pointer (cffi:pointer-address message)))
-                (finalizer #'(cl:lambda () (zmq-cffi:zmq-msg-close msgcpy))))
-        (trivial-garbage:finalize message finalizer)
-        Unit)))
-
   (declare send (Into :t (List Message) => Socket -> :t -> Result ZMQError Unit))
   (define (send skt msg)
     (rec sendeach ((parts (into msg)))
@@ -37,12 +29,9 @@
       (match (zmq-msg-recv part skt mempty)
         ((Ok _)
          (let parts = (Cons part parts))
-         (cond
-           ((zmq-msg-more part)
-            (recveach parts))
-           (True
-            (dolist (part parts) (finalize-message part))
-            (Ok (into (reverse parts))))))
+         (if (zmq-msg-more part)
+             (recveach parts)
+             (Ok (into (reverse parts)))))
         ((Err e)
          (Err e)))))
 

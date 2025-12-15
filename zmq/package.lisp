@@ -250,7 +250,6 @@
    #:zmq-poll
 
    ;; EXT
-   #:finalize-message
    #:send
    #:recv
    #:sendmore
