@@ -3,8 +3,8 @@
 (in-package #:zmq-cffi)
 
 (cffi:define-foreign-library libzmq
-  (:linux   (:or "libzmq" "libzmq.so"))
-  (:darwin  (:or "libzmq" "libzmq.dylib"))
+  (:linux   (:or "libzmq" "libzmq.so" "libzmq.so.5"))
+  (:darwin  (:or "libzmq" "libzmq.dylib" "libzmq.5.dylib"))
   (:windows (:or "libzmq" "libzmq.dll")))
 
 (cffi:defcfun memcpy (:pointer :void)
